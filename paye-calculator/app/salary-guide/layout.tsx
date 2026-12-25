@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import { money } from '../utils/format';
+import { CURRENT_RATES, MEDIAN_EARNINGS } from '../utils/taxRates';
 
 export const metadata: Metadata = {
   title: 'Average Salary NZ 2026 | NZ Salary Guide - Teacher, Minimum Wage & Truck Driver',
   description: 'Complete NZ average salary guide 2026. Find teacher salary NZ, minimum wage NZ, truck driver salary NZ and more. Calculate take-home pay with our free salary calculator NZ using latest IRD tax rates.',
-  keywords: 'average salary nz, nz average salary, NZ salary guide, teacher salary nz, teachers salary nz, minimum wage nz, truck driver salary nz, salary calculator nz, New Zealand average salary 2026, salary by profession NZ, tax brackets NZ 2026, PAYE rates 2025/2026, salary expectations NZ, average income New Zealand, industry salaries NZ, NZ wage guide, salary comparison NZ, take home pay by profession',
+  keywords: 'average salary nz, nz average salary, NZ salary guide, teacher salary nz, teachers salary nz, minimum wage nz, truck driver salary nz, salary calculator nz, New Zealand average salary 2026, salary by profession NZ, tax brackets NZ 2026, PAYE rates 2026/2027, salary expectations NZ, average income New Zealand, industry salaries NZ, NZ wage guide, salary comparison NZ, take home pay by profession',
   openGraph: {
     title: 'Average Salary NZ 2026 | NZ Salary Guide - Teacher, Minimum Wage & More',
     description: 'Complete NZ average salary guide with teacher salary NZ, minimum wage NZ, truck driver salary NZ and detailed tax information for 2026.',
@@ -41,7 +43,7 @@ const salaryGuideSchema = {
     "url": "https://nzsalarycalculator.iamjeevan.com"
   },
   "datePublished": "2024-01-01",
-  "dateModified": "2026-01-07",
+  "dateModified": "2026-12-25",
   "mainEntityOfPage": {
     "@type": "WebPage",
     "@id": "https://nzsalarycalculator.iamjeevan.com/salary-guide"
@@ -57,7 +59,7 @@ const salaryGuideFAQSchema = {
       "name": "What is the average salary in NZ?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The average salary in NZ is approximately $70,000 per year (median income). Salaries vary by industry, experience, and location. Use our salary calculator to see your take-home pay after tax."
+        "text": `The median wage in NZ is ${money(MEDIAN_EARNINGS.weekly)} a week before tax, about ${money(MEDIAN_EARNINGS.weekly * 52)} a year (Stats NZ, ${MEDIAN_EARNINGS.period}).`
       }
     },
     {
@@ -73,7 +75,7 @@ const salaryGuideFAQSchema = {
       "name": "What is the minimum wage NZ?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "The minimum wage NZ is $23.15 per hour for adult workers as of April 2024. At 40 hours per week, this equates to approximately $48,152 per year before tax."
+        "text": `The adult minimum wage is ${money(CURRENT_RATES.minimumWage.adult, true)} an hour from ${CURRENT_RATES.startsOn}. At 40 hours a week that is ${money(CURRENT_RATES.minimumWage.adult * 2080)} a year before tax.`
       }
     },
     {

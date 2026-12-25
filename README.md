@@ -9,7 +9,7 @@ A modern web application for calculating New Zealand salary tax deductions and t
 - KiwiSaver contribution calculator
 - Student loan repayment calculator
 - ACC levy calculations
-- Interactive salary distribution chart
+- Compare saved scenarios and share a link
 - Dark/Light theme support
 - Mobile-responsive design
 - SEO optimized with meta tags and sitemap
@@ -20,18 +20,19 @@ A modern web application for calculating New Zealand salary tax deductions and t
 - **Framework**: Next.js
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS
-- **Animations**: Framer Motion
 - **State Management**: React Hooks
 - **SEO**: Dynamic meta tags, Sitemap generation
-- **Data Visualization**: Custom charts
 
 ## Tax Calculations
 
-- Up-to-date 2023-2024 tax brackets
-- PAYE tax rates
-- ACC levy (1.39%)
-- KiwiSaver contributions (configurable rate)
-- Student loan repayments (12% of income)
+Every rate, threshold and cap lives in `paye-calculator/app/utils/taxRates.ts`, which is used by
+both the calculators and the page copy. Current tax year: 2026/27.
+
+To update for a new tax year (from 1 April):
+
+1. Add the new year's rates to `taxRates.ts` and point `CURRENT_RATES` at them.
+2. Update the hand-worked figures in `taxCalculator.test.ts` and run `npm test`.
+3. Search `app/` for the old year in page titles and metadata.
 
 ## Development
 

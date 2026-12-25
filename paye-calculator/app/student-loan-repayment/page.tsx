@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { money, percent } from "../utils/format";
+import { CURRENT_RATES } from "../utils/taxRates";
 
 export const metadata: Metadata = {
   title: "Student Loan Repayment NZ 2026/2027 | Thresholds and Repayment Rules",
@@ -11,47 +13,31 @@ export const metadata: Metadata = {
 };
 
 export default function StudentLoanRepaymentPage() {
+  const { threshold, weeklyThreshold, rate } = CURRENT_RATES.studentLoan;
   return (
-    <main className="container mx-auto px-4 py-8 max-w-4xl">
-      <h1 className="text-3xl md:text-4xl font-bold mb-4">
-        Student Loan Repayment NZ (2026/2027)
-      </h1>
-      <p className="text-gray-600 dark:text-gray-300 mb-8">
-        Repayments are generally 12% of repayment income above the annual threshold.
-      </p>
-
-      <div className="bg-white dark:bg-gray-900 border rounded-lg p-6 mb-8">
-        <h2 className="text-xl font-semibold mb-3">Current Rules</h2>
-        <ul className="space-y-2 text-sm">
-          <li>
-            <strong>Threshold:</strong> $24,128
-          </li>
-          <li>
-            <strong>Repayment rate:</strong> 12% above threshold
-          </li>
-          <li>
-            <strong>Collection method:</strong> PAYE payroll deductions
-          </li>
-          <li>
-            <strong>NZ-based borrowers:</strong> Generally interest-free
-          </li>
-        </ul>
-      </div>
-
-      <div className="prose dark:prose-invert max-w-none">
-        <h2>How to Estimate Repayments</h2>
+    <div className="page">
+      <h1 className="page-title">Student loan repayments {CURRENT_RATES.label}</h1>
+      <p className="page-intro">How repayments come out of your pay if you live in New Zealand.</p>
+      <article className="article mt-6">
+        <h2>Main job</h2>
         <p>
-          If your annual repayment income is $80,000, the repayment base is
-          $80,000 - $24,128 = $55,872. Annual repayment is 12% of that amount.
+          You repay {percent(rate)} of everything you earn over {money(threshold)} a year, or{" "}
+          {money(weeklyThreshold)} a week. Your tax code should end in SL, such as M SL.
         </p>
-      </div>
-
-      <Link
-        href="/student-loan-calculator"
-        className="inline-block mt-8 bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700 transition-colors"
-      >
-        Open Student Loan Calculator
-      </Link>
-    </main>
+        <p>
+          On $80,000 a year, that&apos;s {percent(rate)} of {money(80000 - threshold)}:{" "}
+          {money((80000 - threshold) * rate, true)} a year.
+        </p>
+        <h2>Second job</h2>
+        <p>
+          The threshold doesn&apos;t apply. You repay {percent(rate)} from the first dollar, so $200 a week means a $24
+          repayment. If your main job pays less than the threshold, you can apply to Inland Revenue for a special
+          deduction rate.
+        </p>
+        <h2>Interest</h2>
+        <p>Loans are interest-free while you live in New Zealand. Different repayments and interest apply overseas.</p>
+      </article>
+      <Link href="/student-loan-calculator" className="btn-primary mt-6">See how long yours will take</Link>
+    </div>
   );
 }

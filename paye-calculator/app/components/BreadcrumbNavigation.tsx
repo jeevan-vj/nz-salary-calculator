@@ -37,14 +37,14 @@ export default function BreadcrumbNavigation() {
   breadcrumbItems.push({ label: currentPageLabel });
   
   return (
-    <nav className="bg-gray-50 dark:bg-gray-800/50 border-b dark:border-gray-700" aria-label="Breadcrumb">
-      <div className="container mx-auto px-4 py-3">
+    <nav className="mx-auto max-w-6xl px-4 pt-4" aria-label="Breadcrumb">
+      <div>
         <ol className="flex items-center space-x-2 text-sm">
           {breadcrumbItems.map((item, index) => (
             <li key={index} className="flex items-center">
               {index > 0 && (
                 <svg
-                  className="mx-2 w-4 h-4 text-gray-400"
+                  className="mr-2 h-4 w-4 text-muted-foreground"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -55,12 +55,12 @@ export default function BreadcrumbNavigation() {
               {item.href ? (
                 <Link
                   href={item.href}
-                  className="text-gray-600 dark:text-gray-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+                  className="link"
                 >
                   {item.label}
                 </Link>
               ) : (
-                <span className="text-gray-900 dark:text-white font-medium" aria-current="page">
+                <span className="text-muted-foreground" aria-current="page">
                   {item.label}
                 </span>
               )}

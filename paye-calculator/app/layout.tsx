@@ -1,19 +1,22 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { ThemeProvider } from './theme/ThemeProvider';
+import { themeScript } from './theme/themeScript';
 import Header from './components/Header';
 import GoogleAnalytics from './components/GoogleAnalytics';
 import Footer from './components/Footer';
 import BreadcrumbNavigation from './components/BreadcrumbNavigation';
 import { Analytics } from '@vercel/analytics/react';
 import { Inter } from "next/font/google";
+import { CURRENT_RATES } from './utils/taxRates';
 
 const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://nzsalarycalculator.iamjeevan.com'),
   title: 'NZ Salary Calculator 2026 | PAYE Tax Calculator New Zealand | Free IRD Calculator',
   description:
-    'Free New Zealand PAYE calculator 2026. Calculate take-home pay, tax, KiwiSaver & student loan. Most accurate NZ salary calculator with latest IRD tax rates 2025/2026. See average salary NZ and minimum wage take-home pay instantly.',
+    'Free New Zealand PAYE calculator 2026. Calculate take-home pay, tax, KiwiSaver & student loan. Uses IRD tax rates for 2026/27. See average salary NZ and minimum wage take-home pay instantly.',
   keywords: 'NZ salary calculator, PAYE calculator, New Zealand tax calculator, NZ PAYE tax calculator, take home pay calculator NZ, salary calculator New Zealand, salary calculator nz, IRD tax calculator, NZ income tax calculator, KiwiSaver calculator, student loan calculator NZ, hourly rate calculator NZ, net pay calculator, wage calculator NZ, paycheck calculator New Zealand, tax calculator 2026 NZ, IRD PAYE rates, ACC levy calculator, New Zealand payroll calculator, salary after tax NZ, average salary nz, nz average salary, teacher salary nz, teachers salary nz, minimum wage nz, truck driver salary nz',
   authors: [{ name: 'NZ Salary Calculator' }],
   creator: 'NZ Salary Calculator',
@@ -56,9 +59,6 @@ export const metadata: Metadata = {
       'max-snippet': -1,
     },
   },
-  alternates: {
-    canonical: 'https://nzsalarycalculator.iamjeevan.com',
-  },
 };
 
 export default function RootLayout({
@@ -69,6 +69,7 @@ export default function RootLayout({
   return (
     <html lang="en-NZ" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <GoogleAnalytics />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="theme-color" content="#000000" />
@@ -90,10 +91,7 @@ export default function RootLayout({
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="application-name" content="NZ PAYE Calculator" />
         <meta name="msapplication-TileColor" content="#2563eb" />
-        <link rel="canonical" href="https://nzsalarycalculator.iamjeevan.com" />
         <link rel="manifest" href="/manifest.json" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="//www.google-analytics.com" />
         <script
           type="application/ld+json"
@@ -106,14 +104,7 @@ export default function RootLayout({
                 "applicationCategory": "FinanceApplication",
                 "operatingSystem": "All",
                 "url": "https://nzsalarycalculator.iamjeevan.com",
-                "description": "Free New Zealand PAYE salary calculator 2026. Calculate take-home pay, PAYE tax, KiwiSaver contributions, student loan repayments, ACC levy & hourly rates. Accurate NZ income tax calculator with latest IRD rates for 2025/2026 tax year. Instant results for salary, wage, and income calculations.",
-                "aggregateRating": {
-                  "@type": "AggregateRating",
-                  "ratingValue": "4.9",
-                  "ratingCount": "2847",
-                  "bestRating": "5",
-                  "worstRating": "1"
-                },
+                "description": "Free New Zealand PAYE salary calculator 2026. Calculate take-home pay, PAYE tax, KiwiSaver contributions, student loan repayments, ACC levy & hourly rates. Uses IRD rates for the 2026/27 tax year. Instant results for salary, wage, and income calculations.",
                 "offers": {
                   "@type": "Offer",
                   "price": "0",
@@ -128,9 +119,9 @@ export default function RootLayout({
                   "name": "NZ Salary Calculator"
                 },
                 "inLanguage": "en-NZ",
-                "dateModified": "2026-01-07",
+                "dateModified": "2026-12-25",
                 "datePublished": "2024-01-01",
-                "lastReviewed": "2026-01-07",
+                "lastReviewed": "2026-12-25",
                 "featureList": [
                   "PAYE Tax Calculation",
                   "Take-home Pay Calculation", 
@@ -140,7 +131,7 @@ export default function RootLayout({
                   "Annual vs Weekly vs Fortnightly Pay Breakdown",
                   "Multiple Income Source Calculator",
                   "Tax Bracket Analysis",
-                  "IRD Compliant Tax Rates",
+                  `IRD Tax Rates for ${CURRENT_RATES.label}`,
                   "ACC Levy Calculation"
                 ],
                 "audience": {
@@ -156,7 +147,7 @@ export default function RootLayout({
                 "@type": "Organization",
                 "name": "NZ Salary Calculator",
                 "url": "https://nzsalarycalculator.iamjeevan.com",
-                "description": "Providing accurate and free salary calculations for New Zealand workers",
+                "description": "Free salary calculations for New Zealand workers",
                 "areaServed": {
                   "@type": "Country",
                   "name": "New Zealand"
@@ -170,52 +161,6 @@ export default function RootLayout({
                   "New Zealand Salary Analysis"
                 ],
                 "serviceType": "Tax Calculator"
-              },
-              {
-                "@context": "https://schema.org",
-                "@type": "FAQPage",
-                "mainEntity": [
-                  {
-                    "@type": "Question",
-                    "name": "How accurate is this New Zealand salary calculator?",
-                    "acceptedAnswer": {
-                      "@type": "Answer",
-                      "text": "Our calculator uses the official IRD tax rates and brackets for 2026/2027. It includes PAYE tax, ACC earner levy, and considers KiwiSaver contributions and student loan repayments for maximum accuracy."
-                    }
-                  },
-                  {
-                    "@type": "Question", 
-                    "name": "What KiwiSaver rates can I calculate?",
-                    "acceptedAnswer": {
-                      "@type": "Answer",
-                      "text": "You can calculate KiwiSaver contributions at 3%, 4%, 6%, 8%, or 10% rates. The calculator also includes the employer contribution (3%) and government contribution where applicable."
-                    }
-                  },
-                  {
-                    "@type": "Question",
-                    "name": "Does this calculator include student loan repayments?", 
-                    "acceptedAnswer": {
-                      "@type": "Answer",
-                      "text": "Yes, the calculator includes student loan repayments based on the current repayment threshold ($24,128) and 12% repayment rate on income above this threshold."
-                    }
-                  },
-                  {
-                    "@type": "Question",
-                    "name": "What is the average salary in NZ?",
-                    "acceptedAnswer": {
-                      "@type": "Answer",
-                      "text": "The average salary in NZ is approximately $70,000 per year (median income). Use our salary calculator to see your take-home pay after tax, KiwiSaver, and other deductions for any salary amount."
-                    }
-                  },
-                  {
-                    "@type": "Question",
-                    "name": "What is the minimum wage in NZ?",
-                    "acceptedAnswer": {
-                      "@type": "Answer",
-                      "text": "The minimum wage in NZ is $23.95 per hour for adults (as of April 2026). Use our hourly rate calculator to see minimum wage take-home pay after PAYE tax and other deductions."
-                    }
-                  }
-                ]
               }
             ])
           }}
@@ -231,17 +176,17 @@ export default function RootLayout({
           });`}
         </script>
       </head>
-      <body className={`${inter.className} transition-colors duration-200`}>
+      <body className={inter.className}>
         <ThemeProvider>
           <a
             href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-blue-600 focus:text-white focus:px-4 focus:py-2 focus:rounded"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-primary focus:text-primary-foreground focus:px-4 focus:py-2 focus:rounded"
           >
             Skip to main content
           </a>
           <Header />
           <BreadcrumbNavigation />
-          <main id="main-content" className="max-w-7xl mx-auto p-4">
+          <main id="main-content" className="mx-auto max-w-6xl px-4">
             {children}
           </main>
           <Footer />

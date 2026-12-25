@@ -1,16 +1,10 @@
-export type IncomeType = 'primary' | 'secondary';
-export type IncomeFrequency = 'hourly' | 'weekly' | 'fortnightly' | 'monthly' | 'yearly';
+import type { PayPeriod } from '../utils/taxCalculator';
 
-export interface IncomeSource {
+export interface Job {
   id: string;
   amount: number;
-  frequency: IncomeFrequency;
-  type: IncomeType;
-  hours?: number; // For hourly rate
-  weeks?: number; // For part-year employment
-}
-
-export interface IncomeSourceFormData extends Omit<IncomeSource, 'id'> {
-  kiwiSaverRate: number;
-  hasStudentLoan: boolean;
+  period: PayPeriod;
+  hoursPerWeek: number;
+  /** Weeks worked in the tax year. Ignored when the amount is for the year. */
+  weeksPerYear: number;
 }

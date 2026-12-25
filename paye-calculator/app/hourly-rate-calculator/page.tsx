@@ -1,174 +1,65 @@
-
 import Link from 'next/link';
+import PayCalculator from '../components/PayCalculator';
+import { money } from '../utils/format';
+import { calculatePay } from '../utils/taxCalculator';
+import { CURRENT_RATES as R } from '../utils/taxRates';
+
+const HOURS = [20, 30, 37.5, 40, 45];
 
 export default function HourlyRateCalculatorPage() {
+  const { adult, startingOut } = R.minimumWage;
   return (
-    <main className="container mx-auto px-4 py-8 max-w-4xl">
-      <div className="mb-8">
-        
-        <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
-          Hourly Rate Calculator NZ & Minimum Wage Calculator 2026
-        </h1>
-        <p className="text-xl text-gray-600 dark:text-gray-300 mb-6">
-          Convert your annual salary to hourly pay, calculate minimum wage NZ take-home pay, and understand your true hourly earning power
+    <div className="page">
+      <h1 className="page-title">Hourly rate and minimum wage calculator</h1>
+      <p className="page-intro mb-6">
+        Turn an hourly rate into weekly, fortnightly and yearly take-home pay. It starts on the adult minimum wage,{' '}
+        {money(adult, true)} an hour.
+      </p>
+
+      <PayCalculator defaults={{ amount: adult.toFixed(2), period: 'hour' }} />
+
+      <article className="article mt-12">
+        <h2>Minimum wage take-home pay</h2>
+        <p>
+          The adult minimum wage has been {money(adult, true)} an hour since {R.startsOn}. The starting-out and
+          training rate is {money(startingOut, true)}. This table uses code M, with no student loan or KiwiSaver.
         </p>
-      </div>
+        <table>
+          <thead>
+            <tr><th>Hours a week</th><th>Before tax, per year</th><th>Take-home, per year</th><th>Take-home, per week</th></tr>
+          </thead>
+          <tbody>
+            {HOURS.map((hours) => {
+              const { gross, net } = calculatePay({ annualGross: adult * hours * 52 });
+              return (
+                <tr key={hours}>
+                  <td>{hours}</td><td>{money(gross)}</td><td>{money(net)}</td><td>{money(net / 52, true)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
 
-      <div className="grid lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2">
-          <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-6 mb-6 border border-yellow-200 dark:border-yellow-800">
-            <h2 className="text-xl font-semibold text-yellow-900 dark:text-yellow-100 mb-4">
-              💰 Minimum Wage NZ Calculator
-            </h2>
-            <p className="text-yellow-800 dark:text-yellow-200 mb-3">
-              The current <strong>minimum wage NZ</strong> is <strong>$23.95 per hour</strong> (as of April 2026). 
-              At 40 hours per week, this equals approximately <strong>$49,816 per year</strong> before tax.
-            </p>
-            <div className="bg-yellow-100 dark:bg-yellow-900/40 rounded p-4 mb-4">
-              <p className="text-yellow-900 dark:text-yellow-100 font-medium">Minimum Wage Take-Home Pay (40 hrs/week):</p>
-              <ul className="text-yellow-800 dark:text-yellow-200 text-sm mt-2 space-y-1">
-                <li>• Gross: $49,816/year ($958/week)</li>
-                <li>• After PAYE Tax: ~$42,800/year (~$823/week)</li>
-                <li>• After KiwiSaver (3.5%): ~$41,056/year (~$789/week)</li>
-              </ul>
-            </div>
-            <Link 
-              href="/" 
-              className="inline-block bg-yellow-600 text-white px-6 py-3 rounded-lg hover:bg-yellow-700 transition-colors"
-            >
-              Calculate Minimum Wage Take-Home Pay
-            </Link>
-          </div>
+        <h2>Turning a salary into an hourly rate</h2>
+        <p>
+          Divide the yearly salary by the hours you work in a year: hours per week × 52. For example, $70,000 at 40
+          hours a week is $70,000 ÷ 2,080, or {money(70000 / 2080, true)} an hour. At 37.5 hours a week it is{' '}
+          {money(70000 / 1950, true)}.
+        </p>
 
-          <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-6 mb-8">
-            <h2 className="text-xl font-semibold text-blue-900 dark:text-blue-100 mb-4">
-              🧮 Use Our Full Salary Calculator
-            </h2>
-            <p className="text-blue-800 dark:text-blue-200 mb-4">
-              Get detailed hourly rate calculations including tax deductions, KiwiSaver, and take-home pay
-            </p>
-            <Link 
-              href="/" 
-              className="inline-block bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
-            >
-              Calculate Hourly Rate with Taxes
-            </Link>
-          </div>
-
-          <article className="prose prose-lg dark:prose-invert max-w-none">
-            <h2>How to Calculate Hourly Rate from Annual Salary</h2>
-            <p>
-              Converting your annual salary to an hourly rate helps you understand your true earning power 
-              and compare job offers effectively. Here's how to calculate it:
-            </p>
-
-            <h3>Basic Hourly Rate Formula</h3>
-            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 my-4">
-              <p className="text-center font-mono text-lg">
-                <strong>Hourly Rate = Annual Salary ÷ (Hours per Week × 52 weeks)</strong>
-              </p>
-            </div>
-
-            <h3>Standard Working Hours in New Zealand</h3>
-            <ul>
-              <li><strong>Full-time:</strong> 40 hours per week (2,080 hours annually)</li>
-              <li><strong>Part-time:</strong> Varies, typically 20-35 hours per week</li>
-              <li><strong>Maximum:</strong> 50 hours per week (without agreement for more)</li>
-            </ul>
-
-            <h3>Example Calculations</h3>
-            <div className="bg-white dark:bg-gray-800 border rounded-lg p-6 my-6">
-              <h4 className="font-semibold mb-4">Salary: $70,000 per year</h4>
-              <div className="space-y-2">
-                <p><strong>40 hours/week:</strong> $70,000 ÷ 2,080 = <span className="text-green-600 font-semibold">$33.65/hour</span></p>
-                <p><strong>37.5 hours/week:</strong> $70,000 ÷ 1,950 = <span className="text-green-600 font-semibold">$35.90/hour</span></p>
-                <p><strong>45 hours/week:</strong> $70,000 ÷ 2,340 = <span className="text-green-600 font-semibant">$29.91/hour</span></p>
-              </div>
-            </div>
-
-            <h2>Understanding Overtime Rates in New Zealand</h2>
-            <p>
-              New Zealand employment law requires overtime payments for certain types of work. 
-              Understanding these rates is crucial for calculating your total hourly earnings.
-            </p>
-
-            <div className="bg-orange-50 dark:bg-orange-900/20 rounded-lg p-6 my-6">
-              <h3 className="text-orange-900 dark:text-orange-100 font-semibold mb-3">Overtime Requirements</h3>
-              <ul className="space-y-2 text-orange-800 dark:text-orange-200">
-                <li><strong>Time and a half:</strong> Often required for work over 8 hours/day or 40 hours/week</li>
-                <li><strong>Double time:</strong> May apply for work on public holidays or after time and a half</li>
-                <li><strong>Varies by agreement:</strong> Check your employment contract for specific rates</li>
-              </ul>
-            </div>
-
-            <h2>Factors That Affect Your Hourly Rate</h2>
-            <h3>Experience Level</h3>
-            <ul>
-              <li><strong>Entry Level:</strong> Often 10-20% below market average</li>
-              <li><strong>Mid-Level:</strong> Market average rates</li>
-              <li><strong>Senior Level:</strong> 20-50% above market average</li>
-            </ul>
-
-            <h3>Industry Variations</h3>
-            <ul>
-              <li><strong>Technology:</strong> Generally higher hourly rates ($30-70/hour)</li>
-              <li><strong>Healthcare:</strong> Varies widely ($25-100/hour)</li>
-              <li><strong>Retail:</strong> Often at or near <Link href="/salary-guide#minimum-wage-nz" className="text-blue-600 hover:underline">minimum wage NZ</Link> ($23.95/hour)</li>
-              <li><strong>Professional Services:</strong> $30-80/hour depending on specialization</li>
-            </ul>
-
-            <h2>Take-Home vs Gross Hourly Rate</h2>
-            <p>
-              Your gross hourly rate is different from what you actually take home. 
-              In New Zealand, deductions include:
-            </p>
-            
-            <ul>
-              <li><strong>PAYE Tax:</strong> 10.5% to 39% depending on income level</li>
-              <li><strong>ACC Levy:</strong> Currently 1.75% of gross earnings</li>
-              <li><strong>KiwiSaver:</strong> 3%, 4%, 6%, 8%, or 10% (if enrolled)</li>
-              <li><strong>Student Loan:</strong> 12% on income above $22,828 annually</li>
-            </ul>
-
-            <h3>Example: $35/hour Take-Home Calculation</h3>
-            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 my-4">
-              <p><strong>Gross:</strong> $35/hour × 2,080 hours = $72,800 annually</p>
-              <p><strong>Tax & Levies:</strong> ~$18,200</p>
-              <p><strong>KiwiSaver (3%):</strong> ~$2,184</p>
-              <p><strong>Net Take-Home:</strong> ~$52,416 annually = <span className="text-green-600 font-semibold">$25.20/hour</span></p>
-            </div>
-
-            <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-6 my-8">
-              <h3 className="text-green-900 dark:text-green-100 font-semibold mb-3">💡 Pro Tip</h3>
-              <p className="text-green-800 dark:text-green-200">
-                When negotiating salary, consider the total package including benefits, holidays, 
-                and working conditions, not just the hourly rate. A slightly lower rate with better 
-                conditions might provide better value.
-              </p>
-            </div>
-          </article>
-        </div>
-
-        <div className="lg:col-span-1">
-          <div className="bg-white dark:bg-gray-900 rounded-lg p-6 shadow-lg">
-            <h3 className="font-semibold mb-4">Related Calculators</h3>
-            <div className="space-y-3">
-              <a href="/" className="block p-3 bg-blue-50 dark:bg-blue-900/20 rounded hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-colors">
-                <h4 className="font-semibold text-blue-900 dark:text-blue-100">PAYE Tax Calculator</h4>
-                <p className="text-sm text-blue-700 dark:text-blue-300">Calculate full tax deductions</p>
-              </a>
-              <a href="/multiple-income" className="block p-3 bg-green-50 dark:bg-green-900/20 rounded hover:bg-green-100 dark:hover:bg-green-900/40 transition-colors">
-                <h4 className="font-semibold text-green-900 dark:text-green-100">Multiple Income Calculator</h4>
-                <p className="text-sm text-green-700 dark:text-green-300">Calculate tax from multiple sources</p>
-              </a>
-              <a href="/salary-guide" className="block p-3 bg-purple-50 dark:bg-purple-900/20 rounded hover:bg-purple-100 dark:hover:bg-purple-900/40 transition-colors">
-                <h4 className="font-semibold text-purple-900 dark:text-purple-100">Salary Guide</h4>
-                <p className="text-sm text-purple-700 dark:text-purple-300">Average salaries by profession</p>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </main>
+        <h2>Overtime and public holidays</h2>
+        <p>
+          New Zealand law doesn&apos;t set a higher rate for overtime. Any extra rate comes from your employment
+          agreement. Whatever you agree, you must get at least the minimum wage for every hour worked.
+        </p>
+        <p>
+          Public holidays are different: if you work on one, you must be paid at least time and a half for those
+          hours. <a href="https://www.employment.govt.nz" className="link">Employment New Zealand</a> has the details.
+        </p>
+        <p>
+          Have more than one job? Use the <Link href="/multiple-income" className="link">multiple income calculator</Link>.
+        </p>
+      </article>
+    </div>
   );
 }

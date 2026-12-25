@@ -1,7 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { AmountField } from "../components/fields";
+import { money } from "../utils/format";
+import { parseAmount } from "../utils/salaryParser";
 
+// Rough estimates relative to Auckland. Not taken from an official source.
 const CITY_INDEX: Record<string, number> = {
   Auckland: 1,
   Wellington: 0.94,
@@ -16,83 +20,56 @@ function requiredSalary(currentSalary: number, fromCity: string, toCity: string)
   return (currentSalary / fromIndex) * toIndex;
 }
 
+const CITIES = Object.keys(CITY_INDEX);
+
+function CityField({ label, value, onChange }: { label: string; value: string; onChange: (city: string) => void }) {
+  return (
+    <label className="block">
+      <span className="field-label">{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="field">
+        {CITIES.map((city) => <option key={city}>{city}</option>)}
+      </select>
+    </label>
+  );
+}
+
 export default function CostOfLivingCalculatorPage() {
-  const [salary, setSalary] = useState(90000);
+  const [salary, setSalary] = useState("90,000");
   const [fromCity, setFromCity] = useState("Auckland");
   const [toCity, setToCity] = useState("Christchurch");
 
-  const equivalentSalary = useMemo(
-    () => requiredSalary(salary, fromCity, toCity),
-    [salary, fromCity, toCity],
-  );
-
-  const difference = equivalentSalary - salary;
-  const direction = difference > 0 ? "higher" : "lower";
+  const current = parseAmount(salary) ?? 0;
+  const equivalent = requiredSalary(current, fromCity, toCity);
+  const difference = equivalent - current;
 
   return (
-    <main className="container mx-auto px-4 py-8 max-w-4xl">
-      <h1 className="text-3xl md:text-4xl font-bold mb-4">NZ Cost of Living Calculator</h1>
-      <p className="text-gray-600 dark:text-gray-300 mb-8">
-        Compare salary purchasing power across NZ cities and estimate the equivalent income
-        needed when relocating.
+    <div className="page">
+      <h1 className="page-title">Cost of living calculator</h1>
+      <p className="page-intro">
+        Get a rough idea of the salary you&apos;d need to keep the same buying power in another city.
       </p>
 
-      <div className="bg-white dark:bg-gray-900 border rounded-lg p-6 space-y-4">
-        <label className="block">
-          <span className="text-sm font-medium">Current Annual Salary (NZD)</span>
-          <input
-            type="number"
-            min={0}
-            value={salary}
-            onChange={(e) => setSalary(Number(e.target.value))}
-            className="mt-1 w-full rounded border px-3 py-2 bg-transparent"
-          />
-        </label>
+      <div className="mt-6 grid gap-4 lg:grid-cols-2 lg:gap-6">
+        <section aria-label="Your move" className="card space-y-5">
+          <AmountField label="Yearly pay before tax" value={salary} onChange={setSalary} />
+          <CityField label="Moving from" value={fromCity} onChange={setFromCity} />
+          <CityField label="Moving to" value={toCity} onChange={setToCity} />
+        </section>
 
-        <div className="grid md:grid-cols-2 gap-4">
-          <label className="block">
-            <span className="text-sm font-medium">Current City</span>
-            <select
-              value={fromCity}
-              onChange={(e) => setFromCity(e.target.value)}
-              className="mt-1 w-full rounded border px-3 py-2 bg-transparent"
-            >
-              {Object.keys(CITY_INDEX).map((city) => (
-                <option key={city} value={city}>
-                  {city}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="block">
-            <span className="text-sm font-medium">Target City</span>
-            <select
-              value={toCity}
-              onChange={(e) => setToCity(e.target.value)}
-              className="mt-1 w-full rounded border px-3 py-2 bg-transparent"
-            >
-              {Object.keys(CITY_INDEX).map((city) => (
-                <option key={city} value={city}>
-                  {city}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <section aria-label="Results" className="card">
+          <p className="text-sm font-medium text-muted-foreground">Similar salary in {toCity}</p>
+          <p className="mt-1 text-5xl font-bold tracking-tight text-primary">{money(equivalent)}</p>
+          <p className="mt-4 text-sm">
+            {Math.round(difference) === 0
+              ? `That's the same as in ${fromCity}.`
+              : `That's ${money(Math.abs(difference))} ${difference > 0 ? "more" : "less"} than in ${fromCity}.`}
+          </p>
+          <p className="mt-3 text-sm text-muted-foreground">
+            This uses our own rough estimates of city costs, not official statistics. Rent varies the most, so check
+            current listings before you decide.
+          </p>
+        </section>
       </div>
-
-      <div className="mt-6 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-6">
-        <h2 className="text-xl font-semibold mb-2">Equivalent Salary in {toCity}</h2>
-        <p className="text-3xl font-bold mb-2">
-          ${equivalentSalary.toLocaleString("en-NZ", { maximumFractionDigits: 0 })}
-        </p>
-        <p className="text-sm text-blue-800 dark:text-blue-200">
-          To maintain similar purchasing power, your salary in {toCity} should be{" "}
-          <strong>{Math.abs(difference).toLocaleString("en-NZ", { maximumFractionDigits: 0 })}</strong>{" "}
-          NZD {direction} than your {fromCity} salary.
-        </p>
-      </div>
-    </main>
+    </div>
   );
 }

@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import BracketTable from "../components/BracketTable";
+import { money, percent } from "../utils/format";
+import { bracketBreakdown, incomeTax } from "../utils/taxCalculator";
+import { CURRENT_RATES } from "../utils/taxRates";
+
+const EXAMPLE = 80000;
 
 export const metadata: Metadata = {
   title: "NZ Tax Brackets 2026/2027 | PAYE Rates and Examples",
@@ -11,47 +17,41 @@ export const metadata: Metadata = {
 };
 
 export default function TaxBracketsNz2026Page() {
+  const slices = bracketBreakdown(EXAMPLE).filter((slice) => slice.amount > 0);
+  const total = incomeTax(EXAMPLE);
   return (
-    <main className="container mx-auto px-4 py-8 max-w-4xl">
-      <h1 className="text-3xl md:text-4xl font-bold mb-4">NZ Tax Brackets 2026/2027</h1>
-      <p className="text-gray-600 dark:text-gray-300 mb-8">
-        New Zealand uses a progressive PAYE system. You only pay each tax rate on the
-        portion of income within that bracket.
+    <div className="page">
+      <h1 className="page-title">NZ tax brackets {CURRENT_RATES.label}</h1>
+      <p className="page-intro">
+        These rates apply from {CURRENT_RATES.startsOn} to {CURRENT_RATES.endsOn}. You pay each rate only on the
+        income inside its band.
       </p>
+      <article className="article mt-6">
+        <BracketTable />
+        <p>New Zealand has no tax-free amount: tax starts from the first dollar. ACC is charged on top of these rates.</p>
 
-      <div className="bg-white dark:bg-gray-900 border rounded-lg p-6 mb-8">
-        <h2 className="text-xl font-semibold mb-4">Current PAYE Brackets</h2>
-        <table className="w-full text-sm">
+        <h2>Example: tax on {money(EXAMPLE)}</h2>
+        <table>
           <thead>
-            <tr className="border-b">
-              <th className="text-left py-2">Income Range</th>
-              <th className="text-left py-2">Rate</th>
-            </tr>
+            <tr><th>Income taxed</th><th>Rate</th><th>Tax</th></tr>
           </thead>
           <tbody>
-            <tr className="border-b"><td className="py-2">$0 - $15,600</td><td>10.5%</td></tr>
-            <tr className="border-b"><td className="py-2">$15,601 - $53,500</td><td>17.5%</td></tr>
-            <tr className="border-b"><td className="py-2">$53,501 - $78,100</td><td>30%</td></tr>
-            <tr className="border-b"><td className="py-2">$78,101 - $180,000</td><td>33%</td></tr>
-            <tr><td className="py-2">$180,001+</td><td>39%</td></tr>
+            {slices.map((slice) => (
+              <tr key={slice.rate}>
+                <td>{money(slice.amount)}</td><td>{percent(slice.rate)}</td><td>{money(slice.tax, true)}</td>
+              </tr>
+            ))}
+            <tr className="font-semibold">
+              <td>{money(EXAMPLE)}</td><td>{percent(total / EXAMPLE, 1)} average</td><td>{money(total, true)}</td>
+            </tr>
           </tbody>
         </table>
-      </div>
-
-      <div className="prose dark:prose-invert max-w-none">
-        <h2>Quick Example</h2>
         <p>
-          On a salary of $80,000, your top marginal rate is 33%, but your effective tax rate
-          is lower because lower bands are taxed first.
+          The top rate on this salary is {percent(slices[slices.length - 1].rate)}, but only the last{' '}
+          {money(slices[slices.length - 1].amount)} is taxed at that rate.
         </p>
-      </div>
-
-      <Link
-        href="/"
-        className="inline-block mt-8 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
-      >
-        Calculate My Take-Home Pay
-      </Link>
-    </main>
+      </article>
+      <Link href="/" className="btn-primary mt-6">Work out your take-home pay</Link>
+    </div>
   );
 }
